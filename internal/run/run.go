@@ -22,6 +22,8 @@ const (
 	FailureTimeout        FailureCode = "timeout"
 	FailureNoChanges      FailureCode = "no_changes"
 	FailureForbiddenPath  FailureCode = "forbidden_path"
+	// O patch apaga ou pula teste, cala o ruff ou mexe na configuração dos checks (ADR 0013).
+	FailureWeakenedChecks FailureCode = "weakened_checks"
 	FailureCardInvalid    FailureCode = "card_invalid"
 	FailureWorkspaceError FailureCode = "workspace_error"
 	FailurePublishError   FailureCode = "publish_error"
@@ -34,7 +36,7 @@ const (
 var AllFailureCodes = []FailureCode{
 	FailureCardInvalid, FailureWorkspaceError, FailureHandoffInvalid, FailureAgentBlocked, FailureAgentError,
 	FailureModelAPIError, FailureBudgetExceeded, FailureTimeout, FailureNoChanges, FailureForbiddenPath,
-	FailurePublishError, FailureInterrupted, FailurePRClosed,
+	FailureWeakenedChecks, FailurePublishError, FailureInterrupted, FailurePRClosed,
 }
 
 // Valid diz se o código pertence à lista fechada.

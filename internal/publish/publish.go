@@ -13,6 +13,7 @@ import (
 	"github.com/thallesdaniell/agentic-delivery-lab/internal/card"
 	"github.com/thallesdaniell/agentic-delivery-lab/internal/githubapp"
 	"github.com/thallesdaniell/agentic-delivery-lab/internal/gitops"
+	"github.com/thallesdaniell/agentic-delivery-lab/internal/guard"
 	"github.com/thallesdaniell/agentic-delivery-lab/internal/run"
 )
 
@@ -85,6 +86,14 @@ func publish(ctx context.Context, cfg Config, res *run.Result) *run.Error {
 	// Segunda barreira: o publisher confere de novo os caminhos antes de usar a credencial.
 	if bad := gitops.ForbiddenPaths(files); len(bad) > 0 {
 		return run.Fail(run.FailureForbiddenPath, "patch altera caminhos proibidos: "+strings.Join(bad, ", "))
+	}
+	// Segunda barreira da ADR 0013: só a parte do diff, porque aqui não há Python para coletar.
+	findings, err := guard.Check(ctx, g, patch)
+	if err != nil {
+		return run.Fail(run.FailurePublishError, err.Error())
+	}
+	if len(findings) > 0 {
+		return run.Fail(run.FailureWeakenedChecks, "patch enfraquece testes ou checks: "+guard.Summary(findings))
 	}
 
 	keyPEM, err := os.ReadFile(cfg.KeyPath)
