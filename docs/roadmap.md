@@ -18,6 +18,7 @@ Cada decisão tem uma ADR em [`docs/adr/`](adr/README.md), com o contexto e as c
 | Repo-alvo | **Repositório separado em Python**, pequeno e com testes | O agente nunca mexe no próprio lab, e o alvo mostra que ele não depende da stack do lab |
 | Ciclo de revisão | **Fluxo puxado**: o card só anda para frente, as etiquetas informam e uma pessoa decide pelos botões; até 2 correções de CI e 3 rodadas de revisão por card ([ADR 0011](adr/0011-fluxo-puxado-o-card-so-anda-para-frente.md)) | O agente nunca age sozinho num PR em que uma pessoa mexeu, e falha de infraestrutura não gasta agente |
 | Custo | **Limite em dólares por run** desde o M1 | Um run fora de controle não pode virar uma conta surpresa |
+| Checks | **Gate determinístico** no worker e no publisher contra apagar, pular ou calar teste e lint ([ADR 0013](adr/0013-gate-contra-enfraquecer-checks.md)) | CI verde não é o mesmo que entregar o card, e uma instrução no prompt não é barreira |
 
 ## Códigos de falha
 
@@ -35,6 +36,7 @@ Todo run que termina como `Falhou` carrega um destes códigos, e o card que falh
 | `timeout` | O run passou do tempo máximo |
 | `no_changes` | O agente declarou `done` sem alterar nenhum arquivo |
 | `forbidden_path` | O agente alterou um caminho proibido, como `.github/` |
+| `weakened_checks` | O patch apaga ou pula teste, usa `noqa` ou mexe na configuração do ruff e do pytest ([ADR 0013](adr/0013-gate-contra-enfraquecer-checks.md)) |
 | `publish_error` | O push ou a abertura do PR falharam |
 | `interrupted` | O orquestrador reiniciou com o run em andamento |
 | `pr_closed` | O PR foi fechado sem merge (card, M4) |

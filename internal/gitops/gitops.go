@@ -127,6 +127,15 @@ func (g Git) push(ctx context.Context, refspec, token string) error {
 	return nil
 }
 
+// Show devolve o conteúdo de um arquivo numa revisão ("HEAD:x") ou no índice (":x").
+// Arquivo que não existe ali volta vazio, sem erro.
+func (g Git) Show(ctx context.Context, spec string) (string, error) {
+	if _, err := g.run(ctx, nil, "cat-file", "-e", spec); err != nil {
+		return "", nil
+	}
+	return g.run(ctx, nil, "show", spec)
+}
+
 // ForbiddenPaths devolve os arquivos alterados que o agente não podia tocar.
 func ForbiddenPaths(files []string) []string {
 	var bad []string

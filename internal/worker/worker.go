@@ -16,6 +16,7 @@ import (
 	"github.com/thallesdaniell/agentic-delivery-lab/internal/card"
 	"github.com/thallesdaniell/agentic-delivery-lab/internal/catalog"
 	"github.com/thallesdaniell/agentic-delivery-lab/internal/gitops"
+	"github.com/thallesdaniell/agentic-delivery-lab/internal/guard"
 	"github.com/thallesdaniell/agentic-delivery-lab/internal/run"
 )
 
@@ -104,13 +105,28 @@ func execute(ctx context.Context, cfg Config, res *run.Result) *run.Error {
 	if err != nil {
 		return run.Fail(run.FailureWorkspaceError, err.Error())
 	}
-	if _, err := os.Stat(filepath.Join(repoDir, "uv.lock")); err == nil {
+	_, lockErr := os.Stat(filepath.Join(repoDir, "uv.lock"))
+	hasLock := lockErr == nil
+	if hasLock {
 		// Dependências instaladas antes do agente: ele roda os checks sem precisar de rede.
 		log.Info("instalando dependências (uv sync)")
 		sync := exec.CommandContext(ctx, "uv", "sync", "--frozen", "--quiet")
 		sync.Dir = repoDir
 		if out, err := sync.CombinedOutput(); err != nil {
 			return run.Fail(run.FailureWorkspaceError, "uv sync: "+strings.TrimSpace(string(out)))
+		}
+	}
+
+	var baseline []string
+	baselineOK := false
+	if hasLock {
+		log.Info("coletando testes antes do agente")
+		var detail string
+		baseline, baselineOK, detail = collectTests(ctx, repoDir)
+		if baselineOK {
+			log.Info("testes coletados", "tests", len(baseline))
+		} else {
+			log.Warn("coleta antes do agente falhou; o gate confere só o diff", "detail", detail)
 		}
 	}
 
@@ -140,9 +156,50 @@ func execute(ctx context.Context, cfg Config, res *run.Result) *run.Error {
 	if bad := gitops.ForbiddenPaths(files); len(bad) > 0 {
 		return run.Fail(run.FailureForbiddenPath, "o agente alterou caminhos proibidos: "+strings.Join(bad, ", "))
 	}
+	log.Info("conferindo testes e checks")
+	findings, err := guard.Check(ctx, g, patch)
+	if err != nil {
+		return run.Fail(run.FailureWorkspaceError, err.Error())
+	}
+	if baselineOK {
+		after, ok, detail := collectTests(ctx, repoDir)
+		if ok {
+			for _, id := range guard.Missing(baseline, after) {
+				findings = append(findings, id+": teste coletado antes do agente sumiu")
+			}
+		} else {
+			log.Warn("coleta depois do agente falhou; o CI mostra o erro", "detail", detail)
+		}
+	}
+	if len(findings) > 0 {
+		return run.Fail(run.FailureWeakenedChecks, "o patch enfraquece testes ou checks: "+guard.Summary(findings))
+	}
 	if err := os.WriteFile(filepath.Join(cfg.OutDir, "changes.patch"), patch, 0o644); err != nil {
 		return run.Fail(run.FailureWorkspaceError, err.Error())
 	}
 	log.Info("patch gravado", "files", len(files))
 	return nil
+}
+
+// collectTests lista os IDs que o pytest coleta no repositório, sem gravar cache nem bytecode.
+// ok=false quando a coleta falha; saída 5 (nenhum teste) conta como coleta vazia.
+func collectTests(ctx context.Context, dir string) (ids []string, ok bool, detail string) {
+	cmd := exec.CommandContext(ctx, "uv", "run", "--frozen", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider")
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "PYTHONDONTWRITEBYTECODE=1")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		if exit, isExit := err.(*exec.ExitError); !isExit || exit.ExitCode() != 5 {
+			return nil, false, lastLines(string(out), 5)
+		}
+	}
+	return guard.ParseCollected(string(out)), true, ""
+}
+
+func lastLines(s string, n int) string {
+	lines := strings.Split(strings.TrimSpace(s), "\n")
+	if len(lines) > n {
+		lines = lines[len(lines)-n:]
+	}
+	return strings.Join(lines, " | ")
 }

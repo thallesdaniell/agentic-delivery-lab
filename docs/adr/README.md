@@ -16,3 +16,4 @@ Cada arquivo registra uma decisão: o contexto, o que foi decidido e as consequ�
 | [0010](0010-ciclo-de-revisao-por-polling.md) | Ciclo de revisão acompanhado por polling do GitHub | Aceita | 2026-11-27 |
 | [0011](0011-fluxo-puxado-o-card-so-anda-para-frente.md) | Fluxo puxado: o card só anda para frente e uma pessoa decide cada passo que gasta | Aceita | 2026-11-27 |
 | [0012](0012-repo-alvo-separado-em-python.md) | Repositório-alvo separado, em Python | Aceita | 2026-11-24 |
+| [0013](0013-gate-contra-enfraquecer-checks.md) | Gate determinístico contra enfraquecer testes e validações | Aceita | 2026-12-13 |

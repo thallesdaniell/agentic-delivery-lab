@@ -110,6 +110,8 @@ var segmentLabels = map[string]string{
 	"instalando dependências (uv sync)": "dependências",
 	"agente trabalhando":                "agente",
 	"agente terminou":                   "patch",
+	"coletando testes antes do agente":  "coleta",
+	"conferindo testes e checks":        "checks",
 }
 
 func segmentLabel(msg string) string {

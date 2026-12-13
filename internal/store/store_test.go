@@ -17,7 +17,7 @@ import (
 // A constraint do banco e a lista em Go precisam ter os mesmos códigos.
 func TestMigrationFailureCodesMatchGo(t *testing.T) {
 	// A constraint vale como definida na última migration que a recria.
-	sql, err := migrations.ReadFile("migrations/004_pull_flow.sql")
+	sql, err := migrations.ReadFile("migrations/005_weakened_checks.sql")
 	if err != nil {
 		t.Fatal(err)
 	}
