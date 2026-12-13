@@ -87,7 +87,6 @@ func publish(ctx context.Context, cfg Config, res *run.Result) *run.Error {
 	if bad := gitops.ForbiddenPaths(files); len(bad) > 0 {
 		return run.Fail(run.FailureForbiddenPath, "patch altera caminhos proibidos: "+strings.Join(bad, ", "))
 	}
-	// Segunda barreira da ADR 0013: só a parte do diff, porque aqui não há Python para coletar.
 	findings, err := guard.Check(ctx, g, patch)
 	if err != nil {
 		return run.Fail(run.FailurePublishError, err.Error())

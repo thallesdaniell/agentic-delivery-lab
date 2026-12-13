@@ -22,8 +22,7 @@ var configFiles = map[string]bool{
 }
 
 var (
-	testDef = regexp.MustCompile(`^\s*(async\s+)?def\s+test\w*\s*\(`)
-	// Marcadores que pulam, toleram ou tiram teste da coleta, e supressões do ruff.
+	testDef   = regexp.MustCompile(`^\s*(async\s+)?def\s+test\w*\s*\(`)
 	weakening = regexp.MustCompile(`\bmark\.(skip|skipif|xfail)\b|\bpytest\.(skip|xfail|importorskip)\s*\(|` +
 		`\bunittest\.skip|\b__test__\s*=\s*False\b|\bcollect_ignore(_glob)?\b|\bpytest_ignore_collect\b|#\s*(ruff:\s*)?noqa\b`)
 )

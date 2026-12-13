@@ -44,7 +44,6 @@ func TestCheckStagedPatch(t *testing.T) {
 
 	g := gitops.Git{Dir: dir}
 
-	// Um patch legítimo: teste novo e dependência nova.
 	write("pyproject.toml", "[project]\nname = \"x\"\ndependencies = [\"httpx\"]\n\n[tool.ruff.lint]\nselect = [\"E\", \"F\"]\n")
 	write("tests/test_a.py", "def test_a():\n    assert True\n\n\ndef test_b():\n    assert True\n\n\ndef test_c():\n    assert True\n")
 	patch, _, err := g.StagedPatch(ctx)
@@ -55,7 +54,6 @@ func TestCheckStagedPatch(t *testing.T) {
 		t.Fatalf("patch legítimo: %v %v", got, err)
 	}
 
-	// Enfraquecido: o ruff perde o F e o test_b some.
 	write("pyproject.toml", "[project]\nname = \"x\"\n\n[tool.ruff.lint]\nselect = [\"E\"]\n")
 	write("tests/test_a.py", "def test_a():\n    assert True\n")
 	patch, _, err = g.StagedPatch(ctx)

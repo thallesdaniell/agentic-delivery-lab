@@ -117,8 +117,6 @@ func execute(ctx context.Context, cfg Config, res *run.Result) *run.Error {
 		}
 	}
 
-	// Os testes coletados antes do agente são a base do gate da ADR 0013: nenhum deles pode sumir.
-	// Num run de correção, a base é o branch do PR, com os testes que o próprio agente já escreveu.
 	var baseline []string
 	baselineOK := false
 	if hasLock {
@@ -170,7 +168,6 @@ func execute(ctx context.Context, cfg Config, res *run.Result) *run.Error {
 				findings = append(findings, id+": teste coletado antes do agente sumiu")
 			}
 		} else {
-			// Coleta quebrada não é enfraquecimento: o CI fica vermelho e mostra o erro.
 			log.Warn("coleta depois do agente falhou; o CI mostra o erro", "detail", detail)
 		}
 	}

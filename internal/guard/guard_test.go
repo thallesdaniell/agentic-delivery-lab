@@ -122,7 +122,6 @@ line-length = 100
 [tool.ruff.lint]
 select = ["E", "F"]
 `
-	// Dependência nova não conta; o ruff.lint muda e o pytest ganha addopts.
 	after := `[project]
 name = "x"
 dependencies = ["httpx"]
